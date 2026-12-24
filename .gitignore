@@ -1,0 +1,15 @@
+# Build output
+/target
+/dist
+
+# macOS
+.DS_Store
+
+# Editors
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Logs
+*.log

@@ -1,0 +1,16 @@
+[package]
+name = "trackweight"
+description = "TrackWeight macOS application built with Rune"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "trackweight"
+path = "src/main.rs"
+
+[dependencies]
+rune = { workspace = true, default-features = true }
+trackweight-core.workspace = true
+trackweight-sensor.workspace = true

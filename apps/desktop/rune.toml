@@ -1,0 +1,4 @@
+[dev]
+patch = ["src/app.rs", "src/view.rs", "src/ui/**/*.rs"]
+features = []
+bin = "trackweight"
