@@ -28,12 +28,16 @@ fn main() {
                 s.demo = true;
                 s.theme = ThemeMode::Dark;
             }),
+            ("heavy", |s| {
+                s.demo = true;
+                s.demo_peak = 1500.0;
+            }),
             ("debug", |s| s.tab = Tab::Debug),
             ("about", |s| s.tab = Tab::About),
         ],
         setup: Some(app::setup),
         poll: Some(app::poll),
-        min_size: Some((420.0, 600.0)),
+        min_size: Some((480.0, 600.0)),
         ..AppSpec::new("TrackWeight", (480.0, 720.0), State::new, view::view)
     });
 }

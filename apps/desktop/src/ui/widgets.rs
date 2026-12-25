@@ -1,63 +1,108 @@
+use rune::tok::{radius, type_};
 use rune::{Color, El, TextStyle, col, el, row, text};
 
-use super::theme::Pal;
+use super::theme::Paint;
 
-pub fn card(pal: &Pal) -> El {
+/// The instrument plate: the large surface that holds a tab's primary content.
+pub fn plate(p: &Paint) -> El {
+    let t = &p.t;
     col()
         .w_full()
-        .max_w(420.0)
+        .max_w(448.0)
         .self_center()
-        .grow(1.0)
-        .min_h(0.0)
-        .padding(28.0)
-        .gap(14.0)
-        .radius(24.0)
-        .fill(pal.card)
-        .border(1.0, pal.card_border)
-        .shadow(18.0, 44.0, Color::srgba_u8(0, 0, 0, 70))
+        .radius(16.0)
+        .fill(t.card)
+        .border(p.hair, t.card_border)
+        .shadow(1.0, 2.0, t.shadow)
+        .shadow(8.0, 24.0, t.shadow_soft)
 }
 
-pub fn trackpad_glyph(pal: &Pal, w: f32, h: f32) -> El {
-    el().size(w, h)
-        .radius(h * 0.22)
-        .border(2.0, pal.accent)
-        .center()
+/// A titled group of rows, macOS Settings style: a small secondary header over
+/// a rounded card, with hairlines between rows.
+pub fn section(p: &Paint, key: &str, title: &str, rows: Vec<El>) -> El {
+    let t = &p.t;
+    let mut card = col()
+        .w_full()
+        .py(4.0)
+        .radius(radius::LG)
+        .fill(t.card)
+        .border(p.hair, t.card_border)
+        .shadow(1.0, 2.0, t.shadow)
+        .shadow(4.0, 12.0, t.shadow_soft);
+    for (i, r) in rows.into_iter().enumerate() {
+        if i > 0 {
+            card = card.child(
+                el()
+                    .h(p.hair)
+                    .ml(12.0)
+                    .mr(12.0)
+                    .fill(t.separator)
+                    .a11y_hidden(),
+            );
+        }
+        card = card.child(r);
+    }
+    col()
+        .key(key)
+        .w_full()
+        .max_w(448.0)
+        .self_center()
+        .gap(6.0)
         .child(
-            el().size(w * 0.2, w * 0.2)
-                .radius(w * 0.1)
-                .fill(pal.accent_alt),
+            text(title.to_string())
+                .key("section-title")
+                .font(type_::SECTION)
+                .color(t.text_secondary)
+                .ml(12.0)
+                .a11y_hidden(),
         )
+        .child(card)
 }
 
-pub fn status_dot(pal: &Pal, active: bool, warn: bool) -> El {
-    let c = if warn {
-        pal.warn
-    } else if active {
-        pal.success
-    } else {
-        pal.faint
-    };
-    el().size(9.0, 9.0).radius(4.5).fill(c)
-}
-
-pub fn error_banner(pal: &Pal, message: &str) -> El {
+/// A label on the left, a tabular monospaced value on the right.
+pub fn mono_row(p: &Paint, label: &str, value: String) -> El {
     row()
         .w_full()
-        .padding(12.0)
-        .gap(8.0)
-        .radius(12.0)
-        .fill(pal.warn.alpha(0.14))
-        .border(1.0, pal.warn.alpha(0.35))
+        .h(26.0)
+        .px(12.0)
+        .justify_between()
+        .center_y()
+        .gap(12.0)
         .child(
-            text(format!("Trackpad sensor unavailable: {message}"))
-                .font(TextStyle::new(11.5, 500.0))
-                .color(pal.warn)
-                .wrap(),
+            text(label.to_string())
+                .font(type_::BODY)
+                .color(p.t.text_secondary),
+        )
+        .child(
+            text(value)
+                .font(TextStyle::new(12.0, 500.0).mono())
+                .color(p.t.text),
         )
 }
 
-pub fn mono_line(pal: &Pal, s: &str) -> El {
-    text(s.to_string())
-        .font(TextStyle::new(11.5, 500.0).mono())
-        .color(pal.muted)
+pub fn dot(color: Color, diameter: f32) -> El {
+    el()
+        .size(diameter, diameter)
+        .radius(diameter / 2.0)
+        .fill(color)
+        .a11y_hidden()
+}
+
+pub fn error_banner(p: &Paint, message: &str) -> El {
+    row()
+        .w_full()
+        .role("alert")
+        .padding(12.0)
+        .gap(8.0)
+        .radius(radius::MD)
+        .fill(p.warn.alpha(0.12))
+        .border(p.hair, p.warn.alpha(0.32))
+        .child(dot(p.warn, 8.0))
+        .child(
+            text(format!("Trackpad sensor unavailable: {message}"))
+                .font(TextStyle::new(12.0, 500.0).lh(16.0))
+                .color(p.warn)
+                .wrap()
+                .grow(1.0),
+        )
 }

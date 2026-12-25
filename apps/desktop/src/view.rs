@@ -1,11 +1,11 @@
-use rune::{Color, Cx, El, Spring, TextStyle, Tx, col, el, row, text};
+use rune::tok::{motion, radius, type_};
+use rune::{Color, Cx, El, TextStyle, col, el, row, text};
 
 use crate::app::{State, Tab, ThemeMode};
 use crate::ui::about::about_tab;
 use crate::ui::debug::debug_tab;
 use crate::ui::scale::scale_tab;
-use crate::ui::theme::{Pal, palette, theme_icon};
-use crate::ui::widgets::trackpad_glyph;
+use crate::ui::theme::{Paint, paint};
 
 pub fn view(s: &State, cx: &mut Cx<State>) -> El {
     let dark = match s.theme {
@@ -13,114 +13,112 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
         ThemeMode::Light => false,
         ThemeMode::Dark => true,
     };
-    let pal = palette(dark);
-    let header = header(s, &pal);
+    let p = paint(dark, cx.env().scale);
+    let insets = cx.chrome_insets();
+    let reduced = cx.is_reduced_motion() || cx.system_reduced_motion();
     let body = match s.tab {
-        Tab::Scale => scale_tab(s, &pal),
-        Tab::Debug => debug_tab(s, &pal),
-        Tab::About => about_tab(s, &pal),
+        Tab::Scale => scale_tab(s, &p, reduced),
+        Tab::Debug => debug_tab(s, &p),
+        Tab::About => about_tab(s, &p),
     };
     col()
         .key("root")
         .w_full()
         .h_full()
-        .padding(22.0)
-        .pt(46.0)
-        .gap(16.0)
-        .gradient(pal.bg_top, pal.bg_bottom)
-        .child(header)
-        .child(body)
+        .fill(p.t.bg)
+        .child(titlebar(&p, insets.leading, insets.trailing))
+        .child(
+            col()
+                .key("content")
+                .w_full()
+                .grow(1.0)
+                .min_h(0.0)
+                .px(16.0)
+                .pt(4.0)
+                .pb(20.0)
+                .gap(16.0)
+                .child(tabs(s.tab, &p))
+                .child(body),
+        )
 }
 
-fn header(s: &State, pal: &Pal) -> El {
-    let logo_pal = palette(true);
-    let logo = el()
-        .size(38.0, 38.0)
-        .radius(11.0)
-        .gradient(pal.accent_alt, pal.accent)
-        .center()
-        .child(trackpad_glyph(
-            &Pal {
-                accent: Color::srgba_u8(255, 255, 255, 230),
-                accent_alt: Color::srgba_u8(255, 255, 255, 255),
-                ..logo_pal
-            },
-            22.0,
-            14.0,
-        ));
-    let title = col()
-        .gap(1.0)
+fn titlebar(p: &Paint, leading: f32, trailing: f32) -> El {
+    row()
+        .key("titlebar")
+        .w_full()
+        .h(44.0)
+        .pl(leading.max(16.0))
+        .pr(trailing.max(16.0))
+        .center_y()
+        .justify_center()
+        .window_drag()
         .child(
             text("TrackWeight")
-                .font(TextStyle::new(15.0, 700.0))
-                .color(pal.text),
+                .key("title")
+                .font(TextStyle::new(13.0, 600.0).lh(16.0))
+                .color(p.t.text),
         )
-        .child(
-            text("Force Touch scale")
-                .font(TextStyle::new(11.0, 500.0))
-                .color(pal.muted),
-        );
-    let mut tabs = row().gap(4.0).items_center();
-    for (label, tab) in [
-        ("Scale", Tab::Scale),
-        ("Debug", Tab::Debug),
-        ("About", Tab::About),
-    ] {
-        let selected = s.tab == tab;
-        let pill = el()
-            .key(format!("tab-{label}"))
-            .role("tab")
-            .label(label)
-            .focusable(true)
-            .h(30.0)
-            .px(12.0)
-            .radius(15.0)
-            .center()
-            .fill(if selected {
-                pal.accent_soft
-            } else {
-                Color::srgba_u8(0, 0, 0, 0)
-            })
-            .hover(pal.card)
-            .motion(rune::tok::motion::SNAPPY)
-            .on_press(move |s: &mut State| s.tab = tab)
-            .child(
-                text(label)
-                    .font(TextStyle::new(12.0, 600.0))
-                    .color(if selected { pal.accent } else { pal.muted }),
-            );
-        tabs = tabs.child(pill);
-    }
-    let theme_button = el()
-        .key("theme-cycle")
-        .role("button")
-        .label(format!("Appearance: {}", s.theme.label()))
-        .help(format!("Appearance: {} (click to change)", s.theme.label()))
-        .focusable(true)
-        .size(28.0, 28.0)
-        .radius(14.0)
-        .center()
-        .fill(pal.elevated)
-        .hover(pal.card_border)
-        .press_scale(0.94)
-        .press_motion(Spring::new(0.12, 0.0), Spring::new(0.2, 0.1))
-        .on_press(|s: &mut State, tx: &mut Tx| {
-            s.theme = s.theme.next();
-            tx.set_color_scheme(s.theme.scheme());
-        })
-        .child(theme_icon(pal, s.theme));
+}
 
-    row()
-        .w_full()
-        .window_drag()
-        .justify_between()
-        .items_center()
-        .child(row().gap(10.0).items_center().child(logo).child(title))
+fn tabs(current: Tab, p: &Paint) -> El {
+    const ITEMS: [(Tab, &str); 3] = [
+        (Tab::Scale, "Scale"),
+        (Tab::Debug, "Debug"),
+        (Tab::About, "About"),
+    ];
+    let (w, h, pad) = (246.0, 28.0, 2.0);
+    let seg = (w - 2.0 * pad) / 3.0;
+    let idx = ITEMS.iter().position(|(t, _)| *t == current).unwrap_or(0);
+    let mut segments = row().key("tab-segments");
+    for (i, (tab, name)) in ITEMS.into_iter().enumerate() {
+        let selected = i == idx;
+        segments = segments.child(
+            el().key(format!("tab-{name}"))
+                .role("segment")
+                .label(name)
+                .checked(selected)
+                .focusable(true)
+                .size(seg, h - 2.0 * pad)
+                .center()
+                .radius(radius::SM)
+                .hover(if selected {
+                    Color::TRANSPARENT
+                } else {
+                    p.t.hover
+                })
+                .on_press(move |s: &mut State| s.tab = tab)
+                .child(
+                    text(name)
+                        .key("label")
+                        .font(type_::LABEL)
+                        .color(if selected {
+                            p.t.text
+                        } else {
+                            p.t.text_secondary
+                        })
+                        .a11y_hidden(),
+                ),
+        );
+    }
+    el().key("tabs")
+        .role("segmented")
+        .label("Section")
+        .self_center()
+        .size(w, h)
+        .padding(pad)
+        .radius(radius::MD)
+        .fill(p.t.control_track)
+        .motion(motion::SNAPPY)
         .child(
-            row()
-                .gap(6.0)
-                .items_center()
-                .child(theme_button)
-                .child(tabs),
+            el().key("tab-indicator")
+                .size(seg, h - 2.0 * pad)
+                .absolute(pad + idx as f32 * seg, pad)
+                .radius(radius::SM)
+                .fill(p.t.indicator)
+                .shadow(1.0, 3.0, p.t.shadow)
+                .shadow(0.0, 0.5, p.t.edge)
+                .lead(motion::LEAD, motion::DEFAULT)
+                .a11y_hidden(),
         )
+        .child(segments)
 }

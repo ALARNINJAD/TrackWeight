@@ -22,10 +22,12 @@ Place an item on the trackpad and watch its weight stream in grams in real time.
 ## Features
 
 - **Live weight streaming** — continuously smooths Force Touch pressure into a live weight reading in grams. No start button, no calibration wizard, no result lock.
+- **Live trace** — a five-second strip under the readout shows how the weight has moved over time.
+- **Speed-aware motion** — a quick increase of 1 kg or more rattles the instrument plate like a tremor, growing stronger the heavier the load above 1 kg; a quick lift lets it dip and settle; and the readout leans in proportion to how fast the weight is changing. Strikes and drops send a shockwave dome out from the trace head, the peak caption glows when it climbs, and the status light breathes while capturing. Respects Reduce Motion.
 - **Automatic zeroing** — tracks the idle baseline so an empty trackpad reads `0.0 g`, and returns to zero immediately when the item is lifted.
 - **No finger required** — place an object on the trackpad and the streamed weight follows it directly.
 - **Native desktop UI** — GPU-rendered with [Rune](https://github.com/anomalyco/rune): responsive layout, smooth number updates, no web view.
-- **Light, dark, and auto appearance** — one-click theme switch in the header; follows the system appearance on Auto.
+- **Light and dark appearance** — follows the macOS appearance automatically.
 - **Debug tab** — inspect the detected trackpad device and raw touch diagnostics (pressure, position, axes, angle, density).
 - **Fully Rust** — a small, testable streaming core plus an isolated FFI sensor adapter.
 
@@ -79,8 +81,7 @@ Outputs PNGs into `target/screenshots/`.
 1. Open **TrackWeight**. The Scale tab starts streaming immediately.
 2. Place an item gently on the Force Touch trackpad. The weight streams live in grams; move or lift the item and the value follows it.
 3. If the reading is not zero with an empty trackpad, let it rest for a moment — the auto-zero baseline converges on the idle pressure.
-4. Use the icon button in the header to switch between **Auto**, **Light**, and **Dark** appearance.
-5. Open **Debug** to see raw touch values and the auto-zero/history state, or **About** for limitations.
+4. Open **Debug** to see raw touch values and the auto-zero/history state, or **About** for limitations.
 
 ## How it works
 
