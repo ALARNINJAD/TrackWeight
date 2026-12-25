@@ -877,7 +877,7 @@ dependencies = [
 
 [[package]]
 name = "trackweight"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "rune",
  "trackweight-core",
@@ -886,11 +886,11 @@ dependencies = [
 
 [[package]]
 name = "trackweight-core"
-version = "0.1.0"
+version = "0.2.0"
 
 [[package]]
 name = "trackweight-sensor"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "trackweight-core",
 ]

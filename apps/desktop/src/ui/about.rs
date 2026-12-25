@@ -45,9 +45,12 @@ pub fn about_tab(_s: &State, p: &Paint) -> El {
                 .color(t.text),
         )
         .child(
-            text("Force Touch scale · Version 0.1")
-                .font(TextStyle::new(13.0, 400.0).lh(18.0))
-                .color(t.text_secondary),
+            text(format!(
+                "Force Touch scale · Version {}",
+                env!("CARGO_PKG_VERSION")
+            ))
+            .font(TextStyle::new(13.0, 400.0).lh(18.0))
+            .color(t.text_secondary),
         );
 
     let description = col()

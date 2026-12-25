@@ -124,6 +124,10 @@ cargo check -p trackweight-sensor --bins
 cargo build -p trackweight
 ```
 
+## Versioning
+
+TrackWeight follows [Semantic Versioning](https://semver.org/). The version is declared once under `[workspace.package]` in `Cargo.toml`; the About tab and the macOS bundle's `Info.plist` read it from there. Releases are tagged `vX.Y.Z`.
+
 ## Limitations
 
 - TrackWeight uses Apple's private `MultitouchSupport.framework`. It is not available on the Mac App Store and may stop working after a macOS update.
